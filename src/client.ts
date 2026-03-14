@@ -140,6 +140,7 @@ import {
     orderToJson,
     priceValid,
 } from "./utilities.ts";
+import type { AxiosProxyConfig } from "axios";
 
 export class ClobClient {
     readonly host: string;
@@ -176,6 +177,8 @@ export class ClobClient {
 
     private readonly tickSizeTtlMs: number;
 
+    private readonly proxySettings?: AxiosProxyConfig;
+
     // eslint-disable-next-line max-params
     constructor(
         host: string,
@@ -191,6 +194,7 @@ export class ClobClient {
         retryOnError?: boolean,
         tickSizeTtlMs?: number,
         throwOnError?: boolean,
+        proxySettings?: AxiosProxyConfig,
     ) {
         this.host = host.endsWith("/") ? host.slice(0, -1) : host;
         this.chainId = chainId;
@@ -217,6 +221,7 @@ export class ClobClient {
         this.useServerTime = useServerTime;
         this.retryOnError = retryOnError;
         this.throwOnError = throwOnError ?? false;
+        this.proxySettings = proxySettings;
         if (builderConfig !== undefined) {
             this.builderConfig = builderConfig;
         }
@@ -1485,7 +1490,7 @@ export class ClobClient {
     protected async get(endpoint: string, options?: RequestOptions) {
         const result = await get(endpoint, {
             ...options,
-            params: { ...options?.params, geo_block_token: this.geoBlockToken },
+            params: { ...options?.params, geo_block_token: this.geoBlockToken, proxy: this.proxySettings },
         });
         return this.throwIfError(result);
     }
@@ -1495,7 +1500,7 @@ export class ClobClient {
             endpoint,
             {
                 ...options,
-                params: { ...options?.params, geo_block_token: this.geoBlockToken },
+                params: { ...options?.params, geo_block_token: this.geoBlockToken, proxy: this.proxySettings },
             },
             this.retryOnError,
         );
@@ -1505,7 +1510,7 @@ export class ClobClient {
     protected async put(endpoint: string, options?: RequestOptions) {
         const result = await put(endpoint, {
             ...options,
-            params: { ...options?.params, geo_block_token: this.geoBlockToken },
+            params: { ...options?.params, geo_block_token: this.geoBlockToken, proxy: this.proxySettings },
         });
         return this.throwIfError(result);
     }
@@ -1513,7 +1518,7 @@ export class ClobClient {
     protected async del(endpoint: string, options?: RequestOptions) {
         const result = await del(endpoint, {
             ...options,
-            params: { ...options?.params, geo_block_token: this.geoBlockToken },
+            params: { ...options?.params, geo_block_token: this.geoBlockToken, proxy: this.proxySettings },
         });
         return this.throwIfError(result);
     }

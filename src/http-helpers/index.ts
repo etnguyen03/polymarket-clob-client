@@ -1,5 +1,6 @@
 import type { Method } from "axios";
 import axios from "axios";
+import type {AxiosProxyConfig} from "axios";
 import { isBrowser } from "browser-or-node";
 import type {
     DropNotificationParams,
@@ -41,9 +42,10 @@ export const request = async (
     headers?: SimpleHeaders,
     data?: any,
     params?: any,
+    proxy?: AxiosProxyConfig,
 ): Promise<any> => {
     overloadHeaders(method, headers);
-    return await axios({ method, url: endpoint, headers, data, params });
+    return await axios({ method, url: endpoint, headers, data, params, proxy });
 };
 
 export type QueryParams = Record<string, any>;
@@ -52,6 +54,7 @@ export interface RequestOptions {
     headers?: SimpleHeaders;
     data?: any;
     params?: QueryParams;
+    proxy?: AxiosProxyConfig;
 }
 
 const sleep = (ms: number) => new Promise(res => setTimeout(res, ms));
@@ -77,6 +80,7 @@ export const post = async (
             options?.headers,
             options?.data,
             options?.params,
+            options?.proxy
         );
         return resp.data;
     } catch (err: unknown) {
@@ -90,6 +94,7 @@ export const post = async (
                     options?.headers,
                     options?.data,
                     options?.params,
+                    options?.proxy
                 );
                 return resp.data;
             } catch (retryErr: unknown) {
@@ -102,7 +107,7 @@ export const post = async (
 
 export const get = async (endpoint: string, options?: RequestOptions): Promise<any> => {
     try {
-        const resp = await request(endpoint, GET, options?.headers, options?.data, options?.params);
+        const resp = await request(endpoint, GET, options?.headers, options?.data, options?.params, options?.proxy);
         return resp.data;
     } catch (err: unknown) {
         return errorHandling(err);
@@ -117,6 +122,7 @@ export const del = async (endpoint: string, options?: RequestOptions): Promise<a
             options?.headers,
             options?.data,
             options?.params,
+            options?.proxy
         );
         return resp.data;
     } catch (err: unknown) {
@@ -126,7 +132,7 @@ export const del = async (endpoint: string, options?: RequestOptions): Promise<a
 
 export const put = async (endpoint: string, options?: RequestOptions): Promise<any> => {
     try {
-        const resp = await request(endpoint, PUT, options?.headers, options?.data, options?.params);
+        const resp = await request(endpoint, PUT, options?.headers, options?.data, options?.params, options?.proxy);
         return resp.data;
     } catch (err: unknown) {
         return errorHandling(err);
